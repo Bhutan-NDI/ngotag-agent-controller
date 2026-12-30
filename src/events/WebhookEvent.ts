@@ -3,11 +3,7 @@ import type { Logger } from '@credo-ts/core'
 import fetch from 'node-fetch'
 
 import { webhookDuration, webhookSends } from '../utils/telemetry'
-
-const webhookHeaders = (): Record<string, string> => {
-  const key = process.env.AGENT_WEBHOOK_KEY?.trim()
-  return { 'Content-Type': 'application/json', ...(key && { 'x-agent-webhook-key': key }) }
-}
+import { webhookHeaders } from '../utils/webhookHeaders'
 
 export const sendWebhookEvent = async (
   webhookUrl: string,

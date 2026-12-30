@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals'
-import { createServer } from 'http'
+import { createServer, type IncomingHttpHeaders } from 'http'
 import { Response as FetchResponse } from 'node-fetch'
 
 import { isProbeId, probeWebhook, setWebhookUrl } from '../webhookProbe'
@@ -7,12 +7,12 @@ import { isProbeId, probeWebhook, setWebhookUrl } from '../webhookProbe'
 const PROBE_ID = '3fa85f64-5717-4562-b3fc-2c963f66afa6'
 
 const listen = async (handler?: Parameters<typeof createServer>[1]) => {
-  const requests: Array<{ url?: string; method?: string; body: string }> = []
+  const requests: Array<{ url?: string; method?: string; headers: IncomingHttpHeaders; body: string }> = []
   const server = createServer((req, res) => {
     let body = ''
     req.on('data', (chunk) => (body += chunk))
     req.on('end', () => {
-      requests.push({ url: req.url, method: req.method, body })
+      requests.push({ url: req.url, method: req.method, headers: req.headers, body })
       handler?.(req, res)
     })
   })
@@ -44,7 +44,23 @@ describe('probeWebhook', () => {
     expect(result).toEqual({ configured: true, delivered: true, status: 200 })
     expect(target.requests).toHaveLength(1)
     expect(target.requests[0]).toMatchObject({ url: '/wh/org-1/probe', method: 'POST' })
-    expect(JSON.parse(target.requests[0].body)).toEqual({ type: 'WebhookProbe', probeId: PROBE_ID })
+    expect(JSON.parse(target.requests[0].body)).toEqual({
+      type: 'WebhookProbe',
+      probeId: PROBE_ID,
+      contextCorrelationId: 'default',
+    })
+  })
+
+  it('sends the webhook key as the real events do', async () => {
+    process.env.AGENT_WEBHOOK_KEY = 'org.1.key'
+    const target = await listen((_req, res) => res.writeHead(200).end())
+    setWebhookUrl(target.url)
+
+    await probeWebhook(PROBE_ID)
+    await target.close()
+    delete process.env.AGENT_WEBHOOK_KEY
+
+    expect(target.requests[0].headers['x-agent-webhook-key']).toBe('org.1.key')
   })
 
   it('reports a rejection as delivered with its status', async () => {
