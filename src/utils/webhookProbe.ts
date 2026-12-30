@@ -1,5 +1,7 @@
 import fetch from 'node-fetch'
 
+import { webhookHeaders } from './webhookHeaders'
+
 const PROBE_TIMEOUT_MS = 5000
 const PROBE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -29,8 +31,8 @@ export const probeWebhook = async (probeId: string, timeoutMs = PROBE_TIMEOUT_MS
   try {
     const response = await fetch(`${configuredWebhookUrl}/probe`, {
       method: 'POST',
-      body: JSON.stringify({ type: 'WebhookProbe', probeId }),
-      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'WebhookProbe', probeId, contextCorrelationId: 'default' }),
+      headers: webhookHeaders(),
       // A redirect is deliberately not followed, so a 3xx counts as not confirmed even though real events follow it.
       redirect: 'manual',
       signal: controller.signal,
