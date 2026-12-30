@@ -3,6 +3,7 @@ import type { Logger } from '@credo-ts/core'
 import fetch from 'node-fetch'
 
 import { webhookDuration, webhookSends } from '../utils/telemetry'
+import { webhookHeaders } from '../utils/webhookHeaders'
 
 export const sendWebhookEvent = async (
   webhookUrl: string,
@@ -21,7 +22,7 @@ export const sendWebhookEvent = async (
     const response = await fetch(webhookUrl, {
       method: 'POST',
       body: JSON.stringify(body),
-      headers: { 'Content-Type': 'application/json' },
+      headers: webhookHeaders(),
       signal: controller.signal,
     })
     // fetch resolves on any HTTP status; a listener answering 5xx is still a failed delivery.
