@@ -11,7 +11,7 @@ import {
   AnonCredsDidCommCredentialFormatService,
 } from '@credo-ts/anoncreds'
 import { AskarModule } from '@credo-ts/askar'
-import { DidsModule, KeyDidRegistrar, KeyDidResolver, WebDidResolver, Agent, LogLevel } from '@credo-ts/core'
+import { DidsModule, KeyDidRegistrar, KeyDidResolver, Agent, LogLevel } from '@credo-ts/core'
 import {
   DidCommHttpOutboundTransport,
   DidCommJsonLdCredentialFormatService,
@@ -31,6 +31,7 @@ import { indyVdr } from '@hyperledger/indy-vdr-nodejs'
 import { askar } from '@openwallet-foundation/askar-nodejs'
 
 import { TsLogger } from './logger'
+import { createOutboundNetwork } from './outboundNetwork'
 
 export const setupAgent = async ({
   endpoints,
@@ -81,7 +82,7 @@ export const setupAgent = async ({
 
       dids: new DidsModule({
         registrars: [new KeyDidRegistrar()],
-        resolvers: [new KeyDidResolver(), new WebDidResolver()],
+        resolvers: [new KeyDidResolver()],
       }),
       tenants: new TenantsModule(),
       didcomm: new DidCommModule({
@@ -135,7 +136,7 @@ export const setupAgent = async ({
         serverUrl: process.env.SERVER_URL as string,
       }),
     },
-    dependencies: agentDependencies,
+    dependencies: { ...agentDependencies, ...createOutboundNetwork({ logger }) },
   })
 
   const httpInbound = new DidCommHttpInboundTransport({

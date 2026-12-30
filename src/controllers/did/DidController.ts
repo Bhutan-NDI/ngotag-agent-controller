@@ -94,10 +94,6 @@ export class DidController extends Controller {
           result = await this.handleKey(request.agent, createDidOptions)
           break
 
-        case DidMethod.Web:
-          result = await this.handleWeb(request.agent, createDidOptions)
-          break
-
         case DidMethod.Polygon:
           result = await this.handlePolygon(request.agent, createDidOptions)
           break
@@ -569,71 +565,6 @@ export class DidController extends Controller {
     this.agent.config.logger.info(`This is didDocument ${JSON.stringify(didDocument)}`)
 
     return { did: did, didDocument: didDocument }
-  }
-
-  // TODO: Right now we are using seed as privateKey for did creation. Fix this is API payload
-  public async handleWeb(agent: AgentType, didOptions: DidCreate) {
-    let didDocument: DidDocument
-    if (!didOptions.domain) {
-      throw new BadRequestError('For create did:web, domain is required')
-    }
-
-    if (!didOptions.seed) {
-      throw new BadRequestError('Seed is required')
-    }
-
-    if (!didOptions.keyType) {
-      throw new BadRequestError('keyType is required')
-    }
-
-    if (didOptions.keyType !== KeyAlgorithm.Ed25519) {
-      throw new BadRequestError('Only ed25519 key type supported')
-    }
-
-    const domain = didOptions.domain
-    const did = `did:${didOptions.method}:${domain}`
-    const keyId = `${did}#key-1`
-
-    let key
-    let publicJwk
-
-    if (didOptions.keyType === KeyAlgorithm.Ed25519) {
-      const { privateJwk } = transformPrivateKeyToPrivateJwk({
-        type: {
-          crv: 'Ed25519',
-          kty: 'OKP',
-        },
-        privateKey: TypedArrayEncoder.fromString(didOptions.seed),
-      })
-
-      key = await agent.kms.importKey({ privateJwk })
-
-      publicJwk = Kms.PublicJwk.fromPublicJwk(key.publicJwk)
-      didDocument = new DidDocumentBuilder(did)
-        .addContext('https://w3id.org/security/suites/ed25519-2018/v1')
-        .addVerificationMethod(getEd25519VerificationKey2018({ id: keyId, publicJwk, controller: did }))
-        .addAuthentication(keyId)
-        .addAssertionMethod(keyId)
-        .build()
-    } else if (didOptions.keyType === KeyAlgorithm.Bls12381G2) {
-      // Support for BBS signature is discontinued from credo-ts version 0.6.0
-      throw new BadRequestError(`Support for ${KeyAlgorithm.Bls12381G2} has been deprecated`)
-    } else {
-      throw new BadRequestError('Unsupported key type') // fallback, but this won't hit due to earlier check
-    }
-
-    await agent.dids.import({
-      did,
-      overwrite: true,
-      didDocument,
-      keys: [
-        {
-          didDocumentRelativeKeyId: `#key-1`,
-          kmsKeyId: key.keyId,
-        },
-      ],
-    })
-    return { did, didDocument }
   }
 
   public async handlePolygon(agent: AgentType, createDidOptions: DidCreate) {
