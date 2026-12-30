@@ -27,7 +27,6 @@ import {
   CacheModule,
   CacheModuleConfig,
   InMemoryLruCache,
-  WebDidResolver,
   LogLevel,
   Agent,
   X509Module,
@@ -98,6 +97,7 @@ import {
   getX509CertsByClientToken,
   getX509CertsByUrl,
 } from './utils/oid4vc-agent'
+import { createOutboundNetwork } from './utils/outboundNetwork'
 import { getProofRequestExpiryConfig } from './utils/proofRequestExpiry'
 import { armShutdownDeadline, shutdownTimeoutMs } from './utils/shutdownDeadline'
 import { tenantSessionConfig } from './utils/tenantSessionConfig'
@@ -259,7 +259,6 @@ const getModules = (
       resolvers: [
         new IndyVdrIndyDidResolver(),
         new KeyDidResolver(),
-        new WebDidResolver(),
         new JwkDidResolver(),
         new PolygonDidResolver(),
         new EthereumDidResolver(),
@@ -594,12 +593,17 @@ export async function runRestAgent(restConfig: AriesRestConfig) {
     )
   }
 
+  const outbound = createOutboundNetwork({ logger })
   const agent = new Agent({
     config: agentConfig,
     modules: {
       ...modules,
     },
-    dependencies: { ...agentDependencies, fetch: withNetworkErrorCodes(agentDependencies.fetch) },
+    dependencies: {
+      ...agentDependencies,
+      fetch: withNetworkErrorCodes(outbound.fetch),
+      WebSocketClass: outbound.WebSocketClass,
+    },
   })
 
   // Register outbound transports

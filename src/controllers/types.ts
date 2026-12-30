@@ -586,13 +586,6 @@ export const supportedKeyTypesDID: Record<DidMethod, readonly { kty: string; crv
     { kty: 'EC', crv: 'secp256k1' },
   ],
 
-  [DidMethod.Web]: [
-    { kty: 'OKP', crv: 'Ed25519' },
-    { kty: 'OKP', crv: 'X25519' },
-    { kty: 'EC', crv: 'P-256' },
-    { kty: 'EC', crv: 'secp256k1' },
-  ],
-
   [DidMethod.Polygon]: [{ kty: 'EC', crv: 'secp256k1' }],
 
   [DidMethod.Ethereum]: [{ kty: 'EC', crv: 'secp256k1' }],

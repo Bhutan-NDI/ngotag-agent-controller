@@ -26,6 +26,6 @@ describe('migration rotation wiring in cliAgent', () => {
   })
 
   it('gives Credo a fetch that reports the network error code', () => {
-    expect(source).toContain('fetch: withNetworkErrorCodes(agentDependencies.fetch)')
+    expect(source).toContain('fetch: withNetworkErrorCodes(outbound.fetch)')
   })
 })
