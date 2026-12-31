@@ -13,7 +13,6 @@ export enum Role {
 export enum DidMethod {
   Indy = 'indy',
   Key = 'key',
-  Web = 'web',
   Polygon = 'polygon',
   Peer = 'peer',
   Ethereum = 'ethr',

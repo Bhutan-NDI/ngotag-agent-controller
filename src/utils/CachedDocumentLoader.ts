@@ -2,10 +2,10 @@ import type { AgentContext, DocumentLoader } from '@credo-ts/core'
 import type { DocumentLoaderResult } from '@credo-ts/core/build/modules/vc/data-integrity/jsonldUtil.mjs'
 
 import { CacheModuleConfig, DidsApi } from '@credo-ts/core'
-import { defaultDocumentLoader } from '@credo-ts/core/build/modules/vc/data-integrity/libraries/documentLoader.mjs'
 
 import { isCustomDocumentLoaderEnabled } from './config'
 import { CustomDocumentLoader } from './customDocumentLoader'
+import { jsonLdDocumentLoader } from './jsonLdDocumentLoader'
 import { SECP256K1_RECOVERY_2020_V2 } from './staticContexts/secp256k1recovery2020v2'
 
 // Depend on the underlying jsonld package directly rather than Credo's own
@@ -77,7 +77,7 @@ export const CachedDocumentLoader = (agentContext: AgentContext): DocumentLoader
   const logger = agentContext.config.logger
   const innerLoader = isCustomDocumentLoaderEnabled()
     ? CustomDocumentLoader(agentContext)
-    : defaultDocumentLoader(agentContext)
+    : jsonLdDocumentLoader(agentContext)
   const cacheableUrlPrefix = getCacheableUrlPrefix()
   const ttlSeconds = getCacheTtlSeconds()
 

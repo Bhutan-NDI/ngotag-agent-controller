@@ -11,6 +11,7 @@ import { createServer } from 'net'
 
 import { TsLogger } from '../../../utils/logger'
 import { withNetworkErrorCodes } from '../../../utils/networkErrorCodes'
+import { createOutboundNetwork, OutboundAddressPolicy } from '../../../utils/outboundNetwork'
 
 export const logger = new TsLogger(LogLevel.error, 'test')
 
@@ -46,21 +47,32 @@ export interface TestAgent {
 }
 
 /** A real agent with an HTTP endpoint of its own, configured like cliAgent for did:peer:4 rotation. */
-export const buildAgent = async (name: string): Promise<TestAgent> => {
+export const buildAgent = async (
+  name: string,
+  options: { allowList?: string; endpoints?: string[]; warn?: (message: string) => void } = {},
+): Promise<TestAgent> => {
   const port = await freePort()
+  const outboundNetwork = createOutboundNetwork({
+    logger: { warn: options.warn ?? (() => undefined) },
+    policy: new OutboundAddressPolicy(options.allowList ?? '127.0.0.1'),
+  })
   const agent = new Agent({
     config: {
       allowInsecureHttpUrls: true,
       ...(process.env.ROT_DEBUG ? { logger: new TsLogger(LogLevel.debug, name) } : {}),
     },
-    dependencies: { ...agentDependencies, fetch: withNetworkErrorCodes(agentDependencies.fetch) },
+    dependencies: {
+      ...agentDependencies,
+      fetch: withNetworkErrorCodes(outboundNetwork.fetch),
+      WebSocketClass: outboundNetwork.WebSocketClass,
+    },
     modules: {
       askar: new AskarModule({
         askar,
         store: { id: `${name}-${randomUUID()}`, key: `${name}-store-key-0000000000000000`.slice(0, 32) },
       }),
       didcomm: new DidCommModule({
-        endpoints: [`http://127.0.0.1:${port}`],
+        endpoints: options.endpoints ?? [`http://127.0.0.1:${port}`],
         connections: {
           autoAcceptConnections: true,
           peerNumAlgoForDidRotation: PeerDidNumAlgo.ShortFormAndLongForm,

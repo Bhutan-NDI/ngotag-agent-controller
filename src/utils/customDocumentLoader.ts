@@ -2,7 +2,8 @@ import type { AgentContext, DocumentLoader } from '@credo-ts/core'
 import type { DocumentLoaderResult } from '@credo-ts/core/build/modules/vc/data-integrity/jsonldUtil.mjs'
 
 import { CredoError } from '@credo-ts/core'
-import { defaultDocumentLoader } from '@credo-ts/core/build/modules/vc/data-integrity/libraries/documentLoader.mjs'
+
+import { jsonLdDocumentLoader } from './jsonLdDocumentLoader'
 
 /**
  * Check if URL belongs to CREDEBL schema domain
@@ -26,7 +27,7 @@ function replaceUrl(url: string, agent: AgentContext): string {
  * Custom loader that extends Credo's default loader
  */
 export const CustomDocumentLoader = (agentContext: AgentContext): DocumentLoader => {
-  const defaultLoader = defaultDocumentLoader(agentContext)
+  const defaultLoader = jsonLdDocumentLoader(agentContext)
 
   const wrappedLoader = async function (url: string): Promise<DocumentLoaderResult> {
     try {
