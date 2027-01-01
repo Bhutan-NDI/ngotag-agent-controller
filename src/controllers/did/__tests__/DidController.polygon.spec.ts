@@ -92,3 +92,12 @@ describe('DidController.handlePolygon', () => {
     expect(agent.dids.create).not.toHaveBeenCalled()
   })
 })
+
+describe('DidController.writeDid', () => {
+  it('answers 400 for a method the agent does not support', async () => {
+    const request = { agent: {} } as never
+    await expect(
+      new DidController().writeDid(request, { method: 'web', domain: 'example.org' } as never),
+    ).rejects.toMatchObject({ statusCode: 400, message: 'Invalid method: web' })
+  })
+})

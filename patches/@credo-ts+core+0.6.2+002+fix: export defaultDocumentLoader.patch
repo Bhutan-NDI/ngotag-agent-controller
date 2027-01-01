@@ -1,3 +1,10 @@
+diff --git a/node_modules/@credo-ts/core/build/modules/vc/data-integrity/libraries/contexts/defaultContexts.d.mts b/node_modules/@credo-ts/core/build/modules/vc/data-integrity/libraries/contexts/defaultContexts.d.mts
+new file mode 100644
+index 0000000..8f2b1d3
+--- /dev/null
++++ b/node_modules/@credo-ts/core/build/modules/vc/data-integrity/libraries/contexts/defaultContexts.d.mts
+@@ -0,0 +1 @@
++export declare const DEFAULT_CONTEXTS: Record<string, unknown>;
 diff --git a/node_modules/@credo-ts/core/build/modules/vc/data-integrity/libraries/documentLoader.d.mts b/node_modules/@credo-ts/core/build/modules/vc/data-integrity/libraries/documentLoader.d.mts
 index 195af1d..30d1638 100644
 --- a/node_modules/@credo-ts/core/build/modules/vc/data-integrity/libraries/documentLoader.d.mts
@@ -13,7 +20,7 @@ diff --git a/node_modules/@credo-ts/core/package.json b/node_modules/@credo-ts/c
 index 8198ea2..5d23e62 100644
 --- a/node_modules/@credo-ts/core/package.json
 +++ b/node_modules/@credo-ts/core/package.json
-@@ -7,6 +7,11 @@
+@@ -7,6 +7,16 @@
        "import": "./build/modules/kms/index.mjs",
        "require": "./build/modules/kms/index.mjs",
        "types": "./build/modules/kms/index.d.mts"
@@ -22,6 +29,11 @@ index 8198ea2..5d23e62 100644
 +      "import": "./build/modules/vc/data-integrity/libraries/documentLoader.mjs",
 +      "require": "./build/modules/vc/data-integrity/libraries/documentLoader.mjs",
 +      "types": "./build/modules/vc/data-integrity/libraries/documentLoader.d.mts"
++    },
++    "./build/modules/vc/data-integrity/libraries/contexts/defaultContexts.mjs": {
++      "import": "./build/modules/vc/data-integrity/libraries/contexts/defaultContexts.mjs",
++      "require": "./build/modules/vc/data-integrity/libraries/contexts/defaultContexts.mjs",
++      "types": "./build/modules/vc/data-integrity/libraries/contexts/defaultContexts.d.mts"
      }
    },
    "version": "0.6.2",
